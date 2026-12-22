@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      home-assistant:
+        patterns: ["homeassistant", "pytest-homeassistant-custom-component"]
+      python-minor-patch:
+        exclude-patterns: ["homeassistant", "pytest-homeassistant-custom-component"]
+        update-types: ["minor", "patch"]
+      python-security:
+        applies-to: "security-updates"
+        patterns: ["*"]
+    # pythermacell must match manifest.json.
+    # Version updates only; security updates still apply.
+    ignore:
+      - dependency-name: "pythermacell"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
