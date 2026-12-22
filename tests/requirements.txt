@@ -10,7 +10,7 @@ voluptuous
 aiohttp>=3.8.0
 
 # Code quality
-pylint>=2.17.0
+pylint>=4.2.0
 black>=26.12.0
 isort>=9.0.2
 mypy>=1.4.0
