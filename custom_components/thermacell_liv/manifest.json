@@ -14,7 +14,7 @@
   "issue_tracker": "https://github.com/joyfulhouse/thermacell_liv/issues",
   "quality_scale": "platinum",
   "requirements": [
-    "pythermacell==0.3.1"
+    "pythermacell==0.4.0"
   ],
-  "version": "2.1.0"
+  "version": "2.1.1"
 }

@@ -5,7 +5,12 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from pythermacell import AuthenticationError, ThermacellClient, ThermacellConnectionError
+from pythermacell import (
+    AuthenticationError,
+    ThermacellClient,
+    ThermacellConnectionError,
+    TransientAuthenticationError,
+)
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -74,6 +79,13 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
             )
             return {"title": f"Thermacell LIV ({data[CONF_USERNAME]})"}
 
+    except TransientAuthenticationError as err:
+        _LOGGER.error(
+            "Thermacell login is temporarily unavailable for user: %s - %s",
+            data[CONF_USERNAME],
+            err,
+        )
+        raise CannotConnect from err
     except AuthenticationError as err:
         _LOGGER.error(
             "Authentication failed - invalid credentials for user: %s - %s",

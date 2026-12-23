@@ -35,7 +35,7 @@ The Thermacell LIV integration has achieved **100% Platinum tier certification**
 
 ### async-dependency
 **Status**: COMPLIANT
-**Implementation**: `pythermacell>=0.2.3`
+**Implementation**: `pythermacell==0.4.0`
 
 The pythermacell library is fully async (aiohttp-based). All API operations use `async/await` patterns with no synchronous I/O or blocking calls.
 
@@ -115,7 +115,7 @@ Uses Home Assistant's managed ClientSession for proper lifecycle management.
 | common-modules | ✅ | coordinator.py, entity.py, const.py, thermacell_types.py |
 | config-flow-test-coverage | ✅ | `tests/test_config_flow.py` |
 | config-flow | ✅ | UI setup, reauth, options |
-| dependency-transparency | ✅ | `manifest.json:12` - pythermacell>=0.2.3 |
+| dependency-transparency | ✅ | `manifest.json` - pythermacell==0.4.0 |
 | docs-actions | N/A | No custom services |
 | docs-high-level-description | ✅ | README.md |
 | docs-installation-instructions | ✅ | README.md - HACS + manual |

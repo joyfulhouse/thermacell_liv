@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-23
+
+### Fixed
+- A temporary Thermacell login failure (HTTP 429 or 5xx) no longer asks for a
+  new password. In 2.1.0, one such failure while renewing the session made every
+  entity unavailable and stopped polling until the password was entered again,
+  even though it was still valid. The integration now keeps polling and recovers
+  on its own. Setup is retried the same way, and the setup, reauthentication and
+  reconfigure forms report a connection problem instead of an invalid password.
+  Rejected credentials (HTTP 401, or HTTP 400 with Thermacell's "incorrect user
+  name or password" code) and unclassified login failures still start
+  reauthentication.
+
+### Changed
+- Require pythermacell 0.4.0, which tells rejected credentials apart from
+  temporary login failures and shares one login between concurrent requests.
+
+### Validated
+- Automated tests only, against a local test server. This release was **not**
+  tested on real hubs or against a real Thermacell login outage. No device
+  command or timer code in the integration changed.
+
+### Known Limitations
+- Unchanged from 2.1.0: see the entries below for native timer expiry (#30),
+  experimental LAN control, and unsupported offline restart.
+
 ## [2.1.0] - 2026-10-23
 
 First stable release of native controls. Consolidates 2.0.7-beta.1 and
