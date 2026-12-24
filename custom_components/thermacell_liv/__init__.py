@@ -116,15 +116,18 @@ def _async_cleanup_stale_devices(hass: HomeAssistant, entry: ConfigEntry) -> Non
     Thermacell account. This keeps the device list in sync with the account.
     """
     coordinator: ThermacellLivCoordinator = entry.runtime_data["coordinator"]
+    # coordinator.data lacks hubs that are in the account but could not be read,
+    # so only the account's own list can show that a hub was removed.
+    account_node_ids = coordinator.account_node_ids
+    if not account_node_ids:
+        return
+
     device_registry = dr.async_get(hass)
 
     # Get all devices for this integration
     devices = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
 
-    # Get current node IDs from API
-    current_node_ids = set(coordinator.data.keys()) if coordinator.data else set()
-
-    # Remove devices that no longer exist in the API response
+    # Remove devices that are no longer in the account
     for device in devices:
         # Extract node ID from device identifiers
         # Device identifiers format: {(DOMAIN, node_id)}
@@ -134,7 +137,7 @@ def _async_cleanup_stale_devices(hass: HomeAssistant, entry: ConfigEntry) -> Non
                 node_id = identifier[1]
                 break
 
-        if node_id and node_id not in current_node_ids:
+        if node_id and node_id not in account_node_ids:
             _LOGGER.info(
                 "Removing stale device '%s' (node_id: %s) - no longer in Thermacell account",
                 device.name,

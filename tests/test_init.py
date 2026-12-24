@@ -187,7 +187,7 @@ class TestAsyncCleanupStaleDevices:
 
         # Mock coordinator with current nodes
         coordinator = MagicMock()
-        coordinator.data = {"node1": {}, "node2": {}}  # Only node1 and node2 exist
+        coordinator.account_node_ids = {"node1", "node2"}  # Only node1 and node2 exist
         entry.runtime_data = {"coordinator": coordinator}
 
         # Mock device registry
@@ -226,7 +226,7 @@ class TestAsyncCleanupStaleDevices:
         entry.entry_id = "test_entry"
 
         coordinator = MagicMock()
-        coordinator.data = {"node1": {}, "node2": {}}
+        coordinator.account_node_ids = {"node1", "node2"}
         entry.runtime_data = {"coordinator": coordinator}
 
         device_registry = MagicMock()
@@ -248,14 +248,14 @@ class TestAsyncCleanupStaleDevices:
             # Verify no devices were removed
             device_registry.async_remove_device.assert_not_called()
 
-    def test_async_cleanup_stale_devices_empty_data(self):
-        """Test cleanup when coordinator has no data."""
+    def test_async_cleanup_stale_devices_unknown_account_list(self):
+        """Without an account list, no device is known to be removed."""
         hass = MagicMock()
         entry = MagicMock()
         entry.entry_id = "test_entry"
 
         coordinator = MagicMock()
-        coordinator.data = None
+        coordinator.account_node_ids = frozenset()
         entry.runtime_data = {"coordinator": coordinator}
 
         device_registry = MagicMock()
@@ -270,8 +270,7 @@ class TestAsyncCleanupStaleDevices:
         ):
             init_module._async_cleanup_stale_devices(hass, entry)
 
-            # All devices should be removed if coordinator has no data
-            device_registry.async_remove_device.assert_called_once_with("device1_id")
+            device_registry.async_remove_device.assert_not_called()
 
 
 class TestAsyncReloadEntry:

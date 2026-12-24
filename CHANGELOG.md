@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A hub that is still in the Thermacell account but could not be read since
+  Home Assistant started is no longer removed as a stale device (#44). Only the
+  account's own hub list now decides whether a hub was removed.
+
 ## [2.1.1] - 2026-12-23
 
 ### Fixed
