@@ -149,6 +149,8 @@ class ThermacellLivCoordinator(DataUpdateCoordinator[dict[str, NodeData]]):
         self._node_online_states: dict[str, bool] = {}  # Track online/offline transitions
         self._devices: dict[str, ThermacellDevice] = {}  # Cache ThermacellDevice objects
         self._removed_nodes: set[str] = set()
+        # Last successfully fetched account list, including hubs that could not be read.
+        self.account_node_ids: frozenset[str] = frozenset()
         get_nodes = client.api.get_nodes
 
         async def account_nodes() -> tuple[int, dict[str, Any] | None]:
@@ -159,6 +161,7 @@ class ThermacellLivCoordinator(DataUpdateCoordinator[dict[str, NodeData]]):
                 and isinstance(node_ids := membership.get("nodes"), list)
                 and all(isinstance(node_id, str) for node_id in node_ids)
             ):
+                self.account_node_ids = frozenset(node_ids)
                 self._removed_nodes.update(self._devices.keys() - set(node_ids))
                 self._removed_nodes.difference_update(node_ids)
                 for node_id in self._removed_nodes:

@@ -84,7 +84,7 @@ Uses Home Assistant's managed ClientSession for proper lifecycle management.
 | icon-translations | ✅ | Dynamic icons based on state |
 | reconfiguration-flow | ✅ | `config_flow.py:181-208` - Options flow |
 | repair-issues | ✅ | `coordinator.py:216-224` - Device offline issues |
-| stale-devices | ✅ | `__init__.py:83-116` - Cleanup on removal |
+| stale-devices | ✅ | `__init__.py` - Cleanup when a hub leaves the account |
 
 ---
 

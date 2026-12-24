@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A hub that is still in the Thermacell account but could not be read since
+  Home Assistant started is no longer removed as a stale device (#44). Only the
+  account's own hub list now decides whether a hub was removed.
+
 ### Changed
 - When Thermacell limits logins (HTTP 429) and says how long to wait, the next
   poll waits that long, but at least the polling interval and at most one hour
