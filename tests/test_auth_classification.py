@@ -1,6 +1,6 @@
 """Only rejected credentials may start reauthentication; a login outage must not.
 
-The runtime tests drive the real pythermacell client against a local HTTP server,
+The setup, polling and config flow tests drive the real pythermacell client against a local HTTP server,
 so they cover the library's classification as well as the integration's handling.
 """
 
@@ -15,6 +15,7 @@ from pythermacell.auth import AuthenticationHandler
 from custom_components import thermacell_liv
 from custom_components.thermacell_liv.config_flow import CannotConnect, InvalidAuth, validate_input
 from custom_components.thermacell_liv.coordinator import ThermacellLivCoordinator
+from homeassistant.config_entries import ConfigEntryState, current_entry
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -81,13 +82,21 @@ async def test_refused_login_during_polling_starts_reauth(cloud, status):
 async def test_setup_classifies_login_failure(cloud, status, expected):
     state, client, _handler = cloud
     state["login"] = status
-    entry = MagicMock(data=CREDENTIALS, options={})
-    with (
-        patch.object(thermacell_liv, "async_get_clientsession"),
-        patch.object(thermacell_liv, "ThermacellClient", return_value=client),
-        pytest.raises(expected),
-    ):
-        await thermacell_liv.async_setup_entry(MagicMock(), entry)
+    entry = MagicMock(data=CREDENTIALS, options={}, state=ConfigEntryState.SETUP_IN_PROGRESS)
+    token = current_entry.set(entry)
+    try:
+        with (
+            patch.object(thermacell_liv, "async_get_clientsession"),
+            patch.object(thermacell_liv, "ThermacellClient", return_value=client),
+            patch("custom_components.thermacell_liv.features.Store") as store,
+            pytest.raises(expected),
+        ):
+            store.return_value.async_load = AsyncMock(return_value=None)
+            await thermacell_liv.async_setup_entry(MagicMock(), entry)
+    finally:
+        current_entry.reset(token)
+    # The library logs in on the first request, so setup must have polled.
+    assert state["logins"] == 1
 
 
 @pytest.mark.parametrize("status,expected", [*((status, CannotConnect) for status in OUTAGES), (401, InvalidAuth)])

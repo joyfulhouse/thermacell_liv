@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from pythermacell import AuthenticationError, ThermacellClient, TransientAuthenticationError
+from pythermacell import AuthenticationError, ThermacellClient
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -56,9 +56,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # spans setup/unload rather than a single async with scope
     try:
         await client.__aenter__()
-    except TransientAuthenticationError as err:
-        # The login service was unavailable; the credentials were not rejected.
-        raise ConfigEntryNotReady(f"Thermacell login is temporarily unavailable: {err}") from err
     except AuthenticationError as err:
         raise ConfigEntryAuthFailed(f"Failed to authenticate with Thermacell API: {err}") from err
     except Exception as err:
