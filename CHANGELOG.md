@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - When Thermacell limits logins (HTTP 429) and says how long to wait, the next
-  poll waits that long, up to one hour (#45). This needs Home Assistant 2025.12
-  or newer; older versions keep the normal polling interval.
+  poll waits that long, but at least the polling interval and at most one hour
+  (#45). This needs Home Assistant 2025.12 or newer; older versions keep the
+  normal polling interval.
 
 ## [2.1.1] - 2026-12-23
 
