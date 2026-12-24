@@ -25,8 +25,9 @@ async def async_setup_entry(_hass: HomeAssistant, entry: ConfigEntry, async_add_
         async_add_entities,
         lambda: [
             ThermacellFirmwareUpdate(coordinator, node_id, device.name)
-            for node_id in coordinator.features.firmware
-            if (device := coordinator.get_device(node_id))
+            # Offers outlive a hub that left. Wait for its data, which device_info needs.
+            for node_id in coordinator.data
+            if node_id in coordinator.features.firmware and (device := coordinator.get_device(node_id))
         ],
     )
 

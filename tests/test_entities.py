@@ -48,6 +48,7 @@ def mock_coordinator():
     from datetime import datetime, timezone
 
     coordinator = MagicMock(spec=ThermacellLivCoordinator)
+    coordinator.account_node_ids = frozenset()
     coordinator.features = MagicMock()
     coordinator.refill_types = {}
     coordinator.last_update_success = True

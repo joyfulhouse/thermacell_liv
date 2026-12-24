@@ -21,6 +21,16 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="ThermacellLivEntity")
 
 
+def _left_account(coordinator: ThermacellLivCoordinator, node_id: str | None) -> bool:
+    """Whether a hub left the account, by the same list that deletes its device.
+
+    Its entities were deleted with the device, so they must be added again if it
+    returns. Until then it can still be in coordinator.data after a failed update.
+    """
+    account = coordinator.account_node_ids
+    return bool(account) and node_id is not None and node_id not in account
+
+
 def setup_dynamic_entities(
     config_entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
@@ -28,14 +38,17 @@ def setup_dynamic_entities(
 ) -> None:
     """Discover optional entities after each successful capability refresh."""
     coordinator: ThermacellLivCoordinator = config_entry.runtime_data["coordinator"]
-    known: set[str] = set()
+    known: dict[str, str | None] = {}  # unique ID to hub, None for account-wide entities
 
     @callback
     def discover() -> None:
+        for unique_id in [uid for uid, node_id in known.items() if _left_account(coordinator, node_id)]:
+            del known[unique_id]
         entities = []
         for entity in factory():
-            if entity.unique_id and entity.unique_id not in known:
-                known.add(entity.unique_id)
+            node_id = getattr(entity, "_node_id", None)
+            if entity.unique_id and entity.unique_id not in known and not _left_account(coordinator, node_id):
+                known[entity.unique_id] = node_id
                 entities.append(entity)
         if entities:
             async_add_entities(entities)
@@ -86,9 +99,10 @@ async def async_setup_platform_entities(
 
     @callback
     def discover() -> None:
+        known.difference_update([node_id for node_id in known if _left_account(coordinator, node_id)])
         entities: list[ThermacellLivEntity] = []
         for node_id, node_data in coordinator.data.items():
-            if node_id in known:
+            if node_id in known or _left_account(coordinator, node_id):
                 continue
             for device_name in node_data.get("devices", {}):
                 for factory in entity_factories:
