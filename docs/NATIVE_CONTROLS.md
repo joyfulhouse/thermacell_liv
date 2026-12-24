@@ -1,6 +1,6 @@
 # Native Controls and Refill Diagnostics
 
-Available since **2.1.0**, now with `pythermacell==0.4.0`. Contracts were
+Available since **2.1.0**, now with `pythermacell==0.4.1`. Contracts were
 researched in Thermacell LIV Android 4.0.5 (versionCode 202). Timers and
 verified power control are validated on live hubs; all paths have automated
 HTTP/protocol and Home Assistant tests; see
@@ -167,7 +167,7 @@ LAN control remains implemented and simulator-tested, but is unverified on
 physical hubs; it requires firmware/provisioning that advertises local control.
 If the sensor never shows `local`, first check whether the hub advertises local
 control before investigating mDNS/VLAN. The `python -m pythermacell.diagnostics`
-command is included in the pinned **0.4.0**. See the linked diagnostic for usage.
+command is included in the pinned **0.4.1**. See the linked diagnostic for usage.
 
 A subsequent UniFi investigation and direct-segment probes found eleven unnamed
 Espressif candidates answering ping and refusing TCP 80/443/8080, with no local
