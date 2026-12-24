@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pythermacell import ThermacellClient, TransientAuthenticationError
 
+from custom_components.thermacell_liv import update
 from custom_components.thermacell_liv.coordinator import ThermacellLivCoordinator
 from custom_components.thermacell_liv.entity import async_setup_platform_entities, setup_dynamic_entities
 
@@ -15,9 +16,9 @@ EMPTY = (200, {"nodes": []})
 GROUP = SimpleNamespace(unique_id="group")  # like the group switches, not tied to a hub
 
 
-@pytest.fixture(params=["platform", "dynamic"])
-async def hubs(request):
-    """Poll a real client and coordinator; return the entities each poll adds."""
+@pytest.fixture
+def account():
+    """Provide a real client and coordinator whose account list the test controls."""
     client = ThermacellClient("user", "synthetic", auth_handler=MagicMock(), session=MagicMock())
     client._devices.update({node: MagicMock(node_id=node, is_online=True) for node in ("a", "b")})
     coordinator = ThermacellLivCoordinator(MagicMock(is_stopping=False), client)
@@ -35,6 +36,14 @@ async def hubs(request):
         ):
             await coordinator.async_refresh()
         return [entity.unique_id for call in add.call_args_list for entity in call.args[0]]
+
+    return coordinator, entry, add, poll
+
+
+@pytest.fixture(params=["platform", "dynamic"])
+async def hubs(request, account):
+    """Set up discovery with one helper; polling returns the entities it adds."""
+    coordinator, entry, add, poll = account
 
     def entity(_coordinator, node_id, _name):
         return SimpleNamespace(unique_id=node_id, _node_id=node_id)
@@ -66,3 +75,21 @@ async def test_empty_account_list_does_not_duplicate_entities(hubs):
     """An empty list deletes no device, so the existing entities stay and must not be added again."""
     assert await hubs(EMPTY) == []
     assert await hubs(BOTH) == []
+
+
+async def test_returning_hub_gets_firmware_entity(account):
+    """Listeners can run in the middle of a poll, before the returning hub has data."""
+    coordinator, entry, add, poll = account
+    await poll(BOTH)
+    coordinator.features.firmware = {"b": MagicMock()}  # kept while the hub is away
+    coordinator.features.async_refresh.side_effect = coordinator.async_update_listeners
+    accepted = []
+    # Home Assistant drops an entity whose device_info raises, as it does without hub data.
+    add.side_effect = lambda entities: accepted.extend(e._node_id for e in entities if e._node_id in coordinator.data)
+
+    await update.async_setup_entry(MagicMock(), entry, add)
+    assert accepted == ["b"]
+    await poll(ONLY_A)
+    await poll(BOTH)
+    await poll(BOTH)
+    assert accepted == ["b", "b"]
