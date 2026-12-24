@@ -27,11 +27,11 @@ OUTAGES = [429, 500, 503]
 @pytest.fixture
 async def cloud():
     """Serve a login endpoint and a node list whose statuses the test controls."""
-    state = {"login": 200, "nodes": 401, "logins": 0}
+    state = {"login": 200, "nodes": 401, "logins": 0, "headers": {}}
 
     async def login(_request):
         state["logins"] += 1
-        return web.json_response({}, status=state["login"])
+        return web.json_response({}, status=state["login"], headers=state["headers"])
 
     async def nodes(_request):
         return web.json_response({"nodes": []}, status=state["nodes"])
@@ -69,6 +69,36 @@ async def test_login_outage_during_polling_keeps_retrying(cloud, session_end, st
         await coordinator._async_update_data()
 
     assert state["logins"] == 1
+
+
+@pytest.mark.parametrize(
+    "header,delay",
+    [
+        ("900", 900),
+        ("5", 60),  # never faster than the configured interval
+        ("0", 60),
+        ("999999", 3600),  # never silent for more than an hour
+        (None, 60),
+        ("Wed, 21 Oct 2026 07:28:00 GMT", 60),  # not parsed by the library
+    ],
+)
+async def test_login_retry_after_sets_next_poll(cloud, session_end, header, delay):
+    """Home Assistant must schedule the next poll after the time the login service asked for."""
+    state, client, handler = cloud
+    hass = MagicMock(is_stopping=False)
+    hass.loop.time.return_value = 1000.0
+    coordinator = ThermacellLivCoordinator(hass, client, scan_interval=60)
+    coordinator.async_add_listener(MagicMock())
+    session_end(handler)
+    state["login"] = 429
+    state["headers"] = {"Retry-After": header} if header is not None else {}
+
+    await coordinator.async_refresh()
+
+    assert state["logins"] == 1
+    assert isinstance(coordinator.last_exception, UpdateFailed)
+    # Home Assistant adds a random offset of less than a second.
+    assert int(hass.loop.call_at.call_args.args[0] - 1000) == delay
 
 
 @pytest.mark.parametrize("status", [401, 403])

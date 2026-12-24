@@ -34,6 +34,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MAX_LOGIN_RETRY_AFTER,
     STATUS_NOT_CONNECTED,
     STATUS_OFF,
     STATUS_PROTECTED,
@@ -316,7 +317,15 @@ class ThermacellLivCoordinator(DataUpdateCoordinator[dict[str, NodeData]]):
         except TransientAuthenticationError as err:
             # Rate limiting or a server error, not a rejection. ConfigEntryAuthFailed
             # would ask for a new password and stop polling until it is entered.
-            raise UpdateFailed(f"Login temporarily unavailable: {err}") from err
+            failure = UpdateFailed(f"Login temporarily unavailable: {err}")
+            if err.retry_after is not None and self.update_interval is not None:
+                # Never poll faster than configured, nor stop for longer than an hour:
+                # polling also confirms timed shutdowns. Home Assistant reads this
+                # attribute since 2025.12; older versions keep the normal interval.
+                failure.retry_after = min(
+                    max(err.retry_after, self.update_interval.total_seconds()), MAX_LOGIN_RETRY_AFTER
+                )
+            raise failure from err
         except AuthenticationError as err:
             _LOGGER.error("Authentication failed with Thermacell API: %s", err)
             # Starts Home Assistant's reauth flow instead of leaving entities unavailable.

@@ -21,6 +21,8 @@ CONNECTIVITY_DISCONNECTED = "Disconnected"
 DEFAULT_SCAN_INTERVAL = 60
 MIN_SCAN_INTERVAL = 30
 MAX_SCAN_INTERVAL = 300
+# Longest wait taken from a login Retry-After header, in seconds.
+MAX_LOGIN_RETRY_AFTER = 3600
 # LAN control is experimental (unverified on physical hubs), so it is opt-in.
 DEFAULT_PREFER_LOCAL = False
 

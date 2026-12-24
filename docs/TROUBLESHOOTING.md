@@ -15,7 +15,9 @@ summary, see the [README](../README.md#troubleshooting).
 - If it persists, reset the password on the Thermacell website, then reauth.
 - Rate limiting (HTTP 429) or a server error (HTTP 5xx) during login does not
   ask for a new password. Entities become unavailable and the integration keeps
-  retrying on its own.
+  retrying on its own. If Thermacell says how long to wait (`Retry-After`),
+  Home Assistant 2025.12 or newer waits that long before the next poll, but never
+  less than the polling interval or more than one hour.
 
 ### No devices found
 
