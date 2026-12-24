@@ -18,6 +18,7 @@ from pythermacell import (
     ThermacellConnectionError,
     ThermacellDevice,
     ThermacellTimeoutError,
+    TransientAuthenticationError,
 )
 from pythermacell.const import BENIGN_ERROR_BITS
 
@@ -312,6 +313,10 @@ class ThermacellLivCoordinator(DataUpdateCoordinator[dict[str, NodeData]]):
             _LOGGER.debug("Successfully updated data for %d device(s)", len(updated_data))
             return updated_data
 
+        except TransientAuthenticationError as err:
+            # Rate limiting or a server error, not a rejection. ConfigEntryAuthFailed
+            # would ask for a new password and stop polling until it is entered.
+            raise UpdateFailed(f"Login temporarily unavailable: {err}") from err
         except AuthenticationError as err:
             _LOGGER.error("Authentication failed with Thermacell API: %s", err)
             # Starts Home Assistant's reauth flow instead of leaving entities unavailable.

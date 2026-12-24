@@ -13,6 +13,9 @@ summary, see the [README](../README.md#troubleshooting).
 - Use the reauthentication flow (**Settings → Devices & Services → Thermacell
   LIV → Reconfigure**).
 - If it persists, reset the password on the Thermacell website, then reauth.
+- Rate limiting (HTTP 429) or a server error (HTTP 5xx) during login does not
+  ask for a new password. Entities become unavailable and the integration keeps
+  retrying on its own.
 
 ### No devices found
 
@@ -42,7 +45,7 @@ summary, see the [README](../README.md#troubleshooting).
   capability in authenticated account metadata. Firmware without that service
   cannot use this path; see
   [live hub status](NATIVE_CONTROLS.md#live-hub-status)
-  for the measured capability limits. The diagnostic command is included in the pinned 0.3.1.
+  for the measured capability limits. The diagnostic command is included in the pinned 0.4.0.
 - Check `_esp_local_ctrl._tcp.local.` mDNS visibility **from Home Assistant's
   network/interface**. A short negative browse is inconclusive. Across VLANs,
   verify multicast reflection as well as routed TCP access to the advertised port;
@@ -67,6 +70,8 @@ summary, see the [README](../README.md#troubleshooting).
   401/403 responses trigger reauthentication. A rejected reauthentication
   surfaces as an authentication failure (reauth repair) and never falls back to
   cached membership; a returned 401/403 after successful login is excluded too.
+  A login that fails with HTTP 429 or 5xx is retried without a reauth prompt,
+  and it does not use cached membership either.
   For compromised credentials, change the cloud password and disable local
   preference/reload the integration. Cloud password changes do not revoke local
   proof-of-possession credentials.

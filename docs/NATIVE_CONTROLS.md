@@ -1,6 +1,6 @@
 # Native Controls and Refill Diagnostics
 
-Available since **2.1.0**, with `pythermacell==0.3.1`. Contracts were
+Available since **2.1.0**, now with `pythermacell==0.4.0`. Contracts were
 researched in Thermacell LIV Android 4.0.5 (versionCode 202). Timers and
 verified power control are validated on live hubs; all paths have automated
 HTTP/protocol and Home Assistant tests; see
@@ -130,7 +130,8 @@ and pruning its transport also clears the previous route hint.
   failures and some server errors. A 401/403 triggers reauthentication; a
   rejected reauthentication always surfaces as an authentication failure and
   never falls back to cached membership. A returned 401/403 after successful
-  reauthentication does not qualify either. This is not a guarantee for every cloud error or firmware. See
+  reauthentication does not qualify either, nor does a login that fails with
+  HTTP 429 or 5xx, which is retried without a reauth prompt. This is not a guarantee for every cloud error or firmware. See
   [live hub status](#live-hub-status).
 - **Offline restart: UNSUPPORTED.** Startup/reload authenticates and refreshes
   through cloud before discovery, even for previously used hubs. No local
@@ -166,7 +167,7 @@ LAN control remains implemented and simulator-tested, but is unverified on
 physical hubs; it requires firmware/provisioning that advertises local control.
 If the sensor never shows `local`, first check whether the hub advertises local
 control before investigating mDNS/VLAN. The `python -m pythermacell.diagnostics`
-command is included in the pinned **0.3.1**. See the linked diagnostic for usage.
+command is included in the pinned **0.4.0**. See the linked diagnostic for usage.
 
 A subsequent UniFi investigation and direct-segment probes found eleven unnamed
 Espressif candidates answering ping and refusing TCP 80/443/8080, with no local

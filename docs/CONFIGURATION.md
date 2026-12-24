@@ -63,6 +63,7 @@ Set 30 s for near real-time status (more API calls) or 300 s to minimize calls.
 ### Reauthentication
 
 If credentials change or expire, Home Assistant prompts you to reauthenticate.
+Temporary Thermacell login failures (HTTP 429 or 5xx) are retried automatically.
 You can also trigger it manually:
 
 1. **Settings → Devices & Services**.
