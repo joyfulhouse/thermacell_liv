@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A hub that is still in the Thermacell account but could not be read since
   Home Assistant started is no longer removed as a stale device (#44). Only the
   account's own hub list now decides whether a hub was removed.
+- A hub that leaves the Thermacell account and is added back gets its entities
+  again without reloading the integration (#48).
 
 ### Changed
 - When Thermacell limits logins (HTTP 429) and says how long to wait, the next
