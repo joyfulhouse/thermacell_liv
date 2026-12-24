@@ -4,6 +4,7 @@ The setup, polling and config flow tests drive the real pythermacell client agai
 so they cover the library's classification as well as the integration's handling.
 """
 
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohttp import web
@@ -45,30 +46,36 @@ async def cloud():
         yield state, client, handler
 
 
-def expire_session(handler):
-    """Leave tokens the cloud no longer accepts, as after a normal token expiry."""
-    handler.access_token = "expired"
-    handler.user_id = "user"
+@pytest.fixture(params=["expired", "revoked"])
+def session_end(request):
+    """End the session by age (login before the request) or by a 401 on the request."""
+
+    def end(handler):
+        handler.access_token = "old"
+        handler.user_id = "user"
+        handler.last_authenticated_at = datetime.now(UTC) if request.param == "revoked" else None
+
+    return end
 
 
 @pytest.mark.parametrize("status", OUTAGES)
-async def test_login_outage_during_polling_keeps_retrying(cloud, status):
+async def test_login_outage_during_polling_keeps_retrying(cloud, session_end, status):
     state, client, handler = cloud
     coordinator = ThermacellLivCoordinator(MagicMock(), client)
-    expire_session(handler)
+    session_end(handler)
     state["login"] = status
 
     with pytest.raises(UpdateFailed, match="Login temporarily unavailable"):
         await coordinator._async_update_data()
 
-    assert state["logins"] >= 1
+    assert state["logins"] == 1
 
 
 @pytest.mark.parametrize("status", [401, 403])
-async def test_refused_login_during_polling_starts_reauth(cloud, status):
+async def test_refused_login_during_polling_starts_reauth(cloud, session_end, status):
     state, client, handler = cloud
     coordinator = ThermacellLivCoordinator(MagicMock(), client)
-    expire_session(handler)
+    session_end(handler)
     state["login"] = status
 
     with pytest.raises(ConfigEntryAuthFailed, match="Authentication failed"):
