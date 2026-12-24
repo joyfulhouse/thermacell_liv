@@ -2008,16 +2008,16 @@ wheels = [
 
 [[package]]
 name = "pythermacell"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "cryptography" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/bf/6122b359db1435bb1448cbc1b748cebb0c3e8c145e5da5070c5cc1294f52/pythermacell-0.4.0.tar.gz", hash = "sha256:af790a44a031b81ddf95083288442b6b88a2cd7b49d8b83126f757da22f0afce", size = 344772, upload-time = "2026-12-24T00:23:15.733Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dc/24/71b35a16f8ed028480de186ba0a6aede124fe6e7b2838e636c06a4bed2b5/pythermacell-0.4.1.tar.gz", hash = "sha256:5a567bc3c7d20605ddd46687cf988a67ccf72353de541a9f699dfb3448f6a148", size = 351660, upload-time = "2026-12-24T21:39:19.57Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dc/da/e7768b692e869deb3638d088961c8ddd46924d59cc092e1710cd31030b4f/pythermacell-0.4.0-py3-none-any.whl", hash = "sha256:5b24c0421a21334de2037c4a37d30bbbcb797f47eb842a47bf3b570738ff0860", size = 74740, upload-time = "2026-12-24T00:23:14.718Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/1f/d4023cbef7c70097fa41526b42129b8ca3ab3b3d7ec8bbdbb22382b58e45/pythermacell-0.4.1-py3-none-any.whl", hash = "sha256:8dd222c868a486cc25d5c418c44b2fc16760820e13a32267febf3e5336f895e0", size = 75951, upload-time = "2026-12-24T21:39:18.046Z" },
 ]
 
 [[package]]
@@ -2314,7 +2314,7 @@ wheels = [
 
 [[package]]
 name = "thermacell-liv"
-version = "2.1.1"
+version = "2.1.2"
 source = { virtual = "." }
 dependencies = [
     { name = "pythermacell" },
@@ -2337,7 +2337,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.21.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0.0" },
-    { name = "pythermacell", specifier = "==0.4.0" },
+    { name = "pythermacell", specifier = "==0.4.1" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
 ]
 provides-extras = ["dev"]

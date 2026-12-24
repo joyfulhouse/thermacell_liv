@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.2] - 2026-12-24
 
+### Security
+- The login request no longer follows redirects. Before, a redirect in the
+  answer to a login could have sent the Thermacell password to another address.
+  The fix is in pythermacell 0.4.1, which this release requires.
+
 ### Fixed
 - A hub that is still in the Thermacell account but could not be read since
   Home Assistant started is no longer removed as a stale device (#44). Only the
@@ -21,9 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   poll waits that long, but at least the polling interval and at most one hour
   (#45). This needs Home Assistant 2025.12 or newer; older versions keep the
   normal polling interval.
-- Require pythermacell 0.4.1. The login request no longer follows redirects,
-  which could have sent the password to another address, and fewer repeat logins
-  happen after an expired session.
+- Require pythermacell 0.4.1, which also avoids some repeat logins after an
+  expired session.
 
 ### Validated
 - Automated tests only. This release was **not** tested on real hubs or against
