@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-24
+
+### Security
+- The login request no longer follows redirects. Before, if the login service
+  had answered with an HTTP 307 or 308 redirect, the Thermacell password would
+  have been sent to the address it named. The fix is in pythermacell 0.4.1,
+  which this release requires.
+
 ### Fixed
 - A hub that is still in the Thermacell account but could not be read since
   Home Assistant started is no longer removed as a stale device (#44). Only the
@@ -17,8 +25,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - When Thermacell limits logins (HTTP 429) and says how long to wait, the next
   poll waits that long, but at least the polling interval and at most one hour
-  (#45). This needs Home Assistant 2025.12 or newer; older versions keep the
+  (#45). Until then the entities stay unavailable, and an expired shutdown timer
+  can't be confirmed. Setup and reloads still use Home Assistant's own retry
+  times. This needs Home Assistant 2025.12 or newer; older versions keep the
   normal polling interval.
+- Require pythermacell 0.4.1, which also avoids some repeat logins after an
+  expired session.
+
+### Validated
+- Automated tests only. This release was **not** tested on real hubs or against
+  the real Thermacell service. It isn't known whether that service sends a wait
+  time when it limits logins.
+
+### Known Limitations
+- Unchanged from 2.1.0: see the entries below for native timer expiry (#30),
+  experimental LAN control, and unsupported offline restart.
 
 ## [2.1.1] - 2026-12-23
 
